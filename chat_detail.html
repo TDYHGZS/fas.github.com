@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>与 {{ receiver.username }} 聊天 - 航天未来【科技】工作室</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0B2545', // 深蓝色
+                        secondary: '#134074', // 中蓝色
+                        accent: '#EEF4ED', // 浅灰色
+                        highlight: '#8DA9C4', // 浅蓝色
+                        dark: '#13315C', // 深蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .message-sent {
+                background-color: #134074;
+                color: white;
+                border-radius: 1rem 1rem 0 1rem;
+            }
+            .message-received {
+                background-color: #EEF4ED;
+                border-radius: 1rem 1rem 1rem 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-sm">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-rocket text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-primary">航天未来【科技】工作室</span>
+            </div>
+            
+            <!-- 导航链接 -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="{{ url_for('index') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="{{ url_for('business') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">业务介绍</a>
+                <a href="{{ url_for('news') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">新闻中心</a>
+                <a href="{{ url_for('about') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">关于我们</a>
+                <a href="{{ url_for('chat_list') }}" class="text-primary font-medium border-b-2 border-primary pb-1">聊天</a>
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                        <span class="text-gray-600 font-medium">欢迎，{{ current_user.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">退出</a>
+                        {% if current_user.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-colors">管理后台</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">登录</a>
+                        <a href="{{ url_for('register') }}" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-colors">注册</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menu-toggle" class="md:hidden text-primary text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        <div class="bg-white rounded-lg shadow overflow-hidden flex flex-col h-[70vh]">
+            <!-- 聊天头部 -->
+            <div class="px-6 py-4 bg-primary text-white flex items-center">
+                <a href="{{ url_for('chat_list') }}" class="mr-4 text-white hover:text-gray-200">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center mr-3">
+                    <i class="fa fa-user text-white"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg">{{ receiver.username }}</h2>
+                    <p class="text-xs opacity-80">{{ '在线' if receiver.is_active else '离线' }}</p>
+                </div>
+            </div>
+
+            <!-- 聊天消息区域 -->
+            <div id="messages-container" class="flex-grow overflow-y-auto p-6 space-y-4">
+                {% for message in messages %}
+                    <div class="flex {{ 'justify-end' if message.sender_id == current_user.id else 'justify-start' }}">
+                        <div class="max-w-[70%] p-4 {{ 'message-sent' if message.sender_id == current_user.id else 'message-received' }}">
+                            <p>{{ message.content }}</p>
+                            <p class="text-xs mt-2 opacity-70 text-right">{{ message.date_sent.strftime('%H:%M:%S') }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- 发送消息区域 -->
+            <div class="border-t p-4">
+                <form method="POST" action="{{ url_for('chat_detail', user_id=receiver.id) }}" class="flex">
+                    <input type="text" name="content" placeholder="输入消息..." required
+                        class="flex-grow px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-primary focus:border-primary">
+                    <button type="submit" class="bg-primary text-white px-6 py-2 rounded-r-lg hover:bg-secondary transition-colors">
+                        <i class="fa fa-paper-plane mr-2"></i>发送
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>© 2025 航天未来【科技】工作室. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 自动滚动到最新消息
+        window.onload = function() {
+            const messagesContainer = document.getElementById('messages-container');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        };
+    </script>
+</body>
+</html>

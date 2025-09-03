@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>未来科技工作室 - 创新科技，引领未来</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0B2545', // 深蓝色
+                        secondary: '#134074', // 中蓝色
+                        accent: '#EEF4ED', // 浅灰色
+                        highlight: '#8DA9C4', // 浅蓝色
+                        dark: '#13315C', // 深蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .hover-scale {
+                transition: transform 0.3s ease;
+            }
+            .hover-scale:hover {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <!-- 导航栏 -->
+    <header class="fixed w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+        <nav class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-microchip text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-primary">未来科技工作室</span>
+            </div>
+            
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="{{ url_for('index') }}" class="text-primary font-medium hover:text-secondary transition-colors">首页</a>
+                <a href="{{ url_for('business') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">业务介绍</a>
+                <a href="{{ url_for('news') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">新闻中心</a>
+                <a href="{{ url_for('about') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">关于我们</a>
+                <a href="{{ url_for('tech') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">科技创新</a>
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                        <span class="text-gray-600 font-medium">欢迎，{{ current_user.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">退出</a>
+                        {% if current_user.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-colors">管理后台</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">登录</a>
+                        <a href="{{ url_for('register') }}" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-colors">注册</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menu-toggle" class="md:hidden text-primary text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </nav>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+            <div class="flex flex-col space-y-4">
+                <a href="{{ url_for('index') }}" class="text-primary font-medium py-2 border-b border-gray-100">首页</a>
+                <a href="{{ url_for('business') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">业务介绍</a>
+                <a href="{{ url_for('news') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">新闻中心</a>
+                <a href="{{ url_for('about') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">关于我们</a>
+                <a href="{{ url_for('tech') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">科技创新</a>
+                <div class="flex flex-col space-y-3 pt-2">
+                    {% if current_user.is_authenticated %}
+                        <span class="text-center text-gray-600 font-medium py-2">欢迎，{{ current_user.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="px-4 py-2 text-center text-primary border border-primary rounded-md">退出</a>
+                        {% if current_user.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="px-4 py-2 text-center bg-primary text-white rounded-md">管理后台</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="px-4 py-2 text-center text-primary border border-primary rounded-md">登录</a>
+                        <a href="{{ url_for('register') }}" class="px-4 py-2 text-center bg-primary text-white rounded-md">注册</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="pt-24 md:pt-32 pb-16 md:pb-24 bg-gradient-to-b from-primary to-dark text-white">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow">
+                        创新科技，<br>
+                        <span class="text-highlight">引领未来</span>
+                    </h1>
+                    <p class="text-[clamp(1rem,2vw,1.25rem)] text-gray-200 max-w-lg">
+                        未来科技工作室致力于推动前沿技术创新，为各行业提供尖端解决方案，开启科技发展新纪元。
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <a href="business.html" class="px-6 py-3 bg-highlight text-primary font-medium rounded-md hover:bg-opacity-90 transition-all hover-scale">
+                            了解我们的业务
+                        </a>
+                        <a href="about.html" class="px-6 py-3 border-2 border-white/30 text-white font-medium rounded-md hover:bg-white/10 transition-all">
+                            关于我们
+                        </a>
+                    </div>
+                </div>
+                <div class="hidden md:block relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary/70 to-transparent z-10 rounded-xl"></div>
+                    <img src="https://picsum.photos/seed/tech1/800/600" alt="科技创新" class="w-full h-auto rounded-xl shadow-2xl hover-scale">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 服务区域 -->
+    <section class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">我们的核心业务</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">未来科技工作室专注于前沿科技领域的多项核心业务，为客户提供全方位的技术解决方案。</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 业务卡片1 -->
+                <div class="bg-accent rounded-xl p-6 shadow-lg hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
+                        <i class="fa fa-rocket text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-3">人工智能</h3>
+                    <p class="text-gray-600 mb-4">提供高性能AI模型设计、开发与部署服务，涵盖计算机视觉、自然语言处理、机器学习等多个领域。</p>
+                    <a href="business.html" class="text-primary font-medium inline-flex items-center hover:text-secondary">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 业务卡片2 -->
+                <div class="bg-accent rounded-xl p-6 shadow-lg hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
+                        <i class="fa fa-globe text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-3">量子计算</h3>
+                    <p class="text-gray-600 mb-4">研发量子计算技术与应用，突破传统计算瓶颈，解决复杂科学与工程问题。</p>
+                    <a href="business.html" class="text-primary font-medium inline-flex items-center hover:text-secondary">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+                
+                <!-- 业务卡片3 -->
+                <div class="bg-accent rounded-xl p-6 shadow-lg hover-scale">
+                    <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6">
+                        <i class="fa fa-microchip text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-3">生物技术</h3>
+                    <p class="text-gray-600 mb-4">研发先进生物技术与应用，包括基因编辑、生物制药、医疗诊断等领域。</p>
+                    <a href="business.html" class="text-primary font-medium inline-flex items-center hover:text-secondary">
+                        了解更多 <i class="fa fa-arrow-right ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 特色项目 -->
+    <section class="py-16 md:py-24 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">特色项目</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">探索我们正在进行的前沿科技项目，见证科技创新的每一步。</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="relative">
+                    <img src="https://picsum.photos/seed/tech2/800/600" alt="特色项目" class="w-full h-auto rounded-xl shadow-xl hover-scale">
+                    <div class="absolute -bottom-6 -right-6 bg-white p-4 rounded-lg shadow-lg">
+                        <div class="text-primary font-bold text-3xl">15+</div>
+                        <div class="text-gray-600">成功项目</div>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <h3 class="text-2xl md:text-3xl font-bold text-primary">量子计算研发计划</h3>
+                    <p class="text-gray-600">我们的量子计算研发计划旨在突破传统计算技术瓶颈，开发实用化量子计算机，为解决复杂科学问题提供新途径。</p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span>量子处理器设计与制造</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span>量子算法研发</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span>量子纠错技术</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span>量子软件开发平台</span>
+                        </li>
+                    </ul>
+                    <a href="news.html" class="inline-block px-6 py-3 bg-primary text-white font-medium rounded-md hover:bg-secondary transition-all">
+                        查看项目进展
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最新新闻 -->
+    <section class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">最新动态</h2>
+                    <p class="text-gray-600 max-w-2xl">关注未来科技的最新进展和行业动态。</p>
+                </div>
+                <a href="news.html" class="mt-4 md:mt-0 text-primary font-medium inline-flex items-center hover:text-secondary">
+                    查看全部新闻 <i class="fa fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 新闻卡片1 -->
+                <article class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/news1/600/400" alt="新闻图片" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4 bg-primary text-white text-sm px-3 py-1 rounded-full">
+                            公司动态
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-gray-500 text-sm mb-3">2023年12月15日</div>
+                        <h3 class="text-xl font-bold text-primary mb-3">未来科技发布新一代AI大模型</h3>
+                        <p class="text-gray-600 mb-4">我公司自主研发的新一代通用人工智能大模型成功发布，将大幅提升各行业智能化水平...</p>
+                        <a href="news.html" class="text-primary font-medium inline-flex items-center hover:text-secondary">
+                            阅读全文 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </article>
+                
+                <!-- 新闻卡片2 -->
+                <article class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/news2/600/400" alt="新闻图片" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4 bg-green-600 text-white text-sm px-3 py-1 rounded-full">
+                            技术突破
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-gray-500 text-sm mb-3">2023年11月28日</div>
+                        <h3 class="text-xl font-bold text-primary mb-3">量子计算技术取得重大突破</h3>
+                        <p class="text-gray-600 mb-4">我公司研发团队在量子计算领域取得重大突破，成功研发出具有实用价值的量子处理器...</p>
+                        <a href="news.html" class="text-primary font-medium inline-flex items-center hover:text-secondary">
+                            阅读全文 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </article>
+                
+                <!-- 新闻卡片3 -->
+                <article class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/news3/600/400" alt="新闻图片" class="w-full h-48 object-cover">
+                        <div class="absolute top-4 left-4 bg-blue-600 text-white text-sm px-3 py-1 rounded-full">
+                            合作新闻
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-gray-500 text-sm mb-3">2023年10月15日</div>
+                        <h3 class="text-xl font-bold text-primary mb-3">未来科技与多家企业签署AI应用战略合作协议</h3>
+                        <p class="text-gray-600 mb-4">我公司与多家行业龙头企业签署战略合作协议，共同推进人工智能技术在各行业的应用...</p>
+                        <a href="news.html" class="text-primary font-medium inline-flex items-center hover:text-secondary">
+                            阅读全文 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 合作伙伴 -->
+    <section class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h3 class="text-xl font-bold text-primary">值得信赖的合作伙伴</h3>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 items-center justify-items-center">
+                <div class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                    <img src="https://picsum.photos/seed/partner1/200/80" alt="合作伙伴1" class="h-8 md:h-10 object-contain">
+                </div>
+                <div class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                    <img src="https://picsum.photos/seed/partner2/200/80" alt="合作伙伴2" class="h-8 md:h-10 object-contain">
+                </div>
+                <div class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                    <img src="https://picsum.photos/seed/partner3/200/80" alt="合作伙伴3" class="h-8 md:h-10 object-contain">
+                </div>
+                <div class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                    <img src="https://picsum.photos/seed/partner4/200/80" alt="合作伙伴4" class="h-8 md:h-10 object-contain">
+                </div>
+                <div class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                    <img src="https://picsum.photos/seed/partner5/200/80" alt="合作伙伴5" class="h-8 md:h-10 object-contain">
+                </div>
+                <div class="grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all">
+                    <img src="https://picsum.photos/seed/partner6/200/80" alt="合作伙伴6" class="h-8 md:h-10 object-contain">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section class="py-16 md:py-24 bg-primary text-white">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-6">加入我们，探索宇宙的无限可能</h2>
+                    <p class="text-gray-300 mb-8">无论您是寻找商业合作机会，还是希望加入我们的团队，航天未来都期待与您建立联系。</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fa fa-map-marker text-highlight mt-1 mr-4 text-xl"></i>
+                            <div>
+                                <h3 class="text-lg font-medium mb-1">地址</h3>
+                                <p class="text-gray-300">北京市海淀区中关村南大街5号</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa fa-phone text-highlight mt-1 mr-4 text-xl"></i>
+                            <div>
+                                <h3 class="text-lg font-medium mb-1">电话</h3>
+                                <p class="text-gray-300">+86 10 1234 5678</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa fa-envelope text-highlight mt-1 mr-4 text-xl"></i>
+                            <div>
+                                <h3 class="text-lg font-medium mb-1">邮箱</h3>
+                                <p class="text-gray-300">contact@spacefuture.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4 mt-8">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold text-primary mb-6">发送消息</h3>
+                    <form>
+                        <div class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+                                    <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">主题</label>
+                                <input type="text" id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-700 mb-1">消息内容</label>
+                                <textarea id="message" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"></textarea>
+                            </div>
+                            <button type="submit" class="w-full px-6 py-3 bg-primary text-white font-medium rounded-md hover:bg-secondary transition-colors">
+                                发送消息
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fa fa-microchip text-highlight text-2xl"></i>
+                        <span class="text-xl font-bold">未来科技工作室</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">创新科技，引领未来，为人类科技事业的发展贡献力量。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-linkedin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-youtube-play text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-6">快速链接</h3>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="text-gray-400 hover:text-highlight transition-colors">首页</a></li>
+                        <li><a href="business.html" class="text-gray-400 hover:text-highlight transition-colors">业务介绍</a></li>
+                        <li><a href="news.html" class="text-gray-400 hover:text-highlight transition-colors">新闻中心</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-highlight transition-colors">关于我们</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-6">业务领域</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">卫星技术</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">太空探索</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">航天技术研发</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">太空资源开发</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">商业航天服务</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-6">联系方式</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker text-highlight mt-1 mr-3"></i>
+                            <span class="text-gray-400">北京市海淀区中关村南大街5号</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-phone text-highlight mt-1 mr-3"></i>
+                            <span class="text-gray-400">+86 10 1234 5678</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope text-highlight mt-1 mr-3"></i>
+                            <span class="text-gray-400">contact@spacefuture.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 航天未来工作室. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

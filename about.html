@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 航天未来工作室</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0B2545', // 深蓝色
+                        secondary: '#134074', // 中蓝色
+                        accent: '#EEF4ED', // 浅灰色
+                        highlight: '#8DA9C4', // 浅蓝色
+                        dark: '#13315C', // 深蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .hover-scale {
+                transition: transform 0.3s ease;
+            }
+            .hover-scale:hover {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <!-- 导航栏 -->
+    <header class="fixed w-full bg-white/90 backdrop-blur-md shadow-sm z-50 transition-all duration-300">
+        <nav class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-rocket text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-primary">航天未来工作室</span>
+            </div>
+            
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="{{ url_for('index') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">首页</a>
+                <a href="{{ url_for('business') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">业务介绍</a>
+                <a href="{{ url_for('news') }}" class="text-gray-600 font-medium hover:text-primary transition-colors">新闻中心</a>
+                <a href="{{ url_for('about') }}" class="text-primary font-medium hover:text-secondary transition-colors">关于我们</a>
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                        <span class="text-gray-600 font-medium">欢迎，{{ current_user.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">退出</a>
+                        {% if current_user.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-colors">管理后台</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">登录</a>
+                        <a href="{{ url_for('register') }}" class="px-4 py-2 bg-primary text-white rounded-md hover:bg-secondary transition-colors">注册</a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menu-toggle" class="md:hidden text-primary text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </nav>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-4">
+                <a href="{{ url_for('index') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">首页</a>
+                <a href="{{ url_for('business') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">业务介绍</a>
+                <a href="{{ url_for('news') }}" class="text-gray-600 font-medium py-2 border-b border-gray-100">新闻中心</a>
+                <a href="{{ url_for('about') }}" class="text-primary font-medium py-2 border-b border-gray-100">关于我们</a>
+                <div class="flex flex-col space-y-3 pt-2">
+                    {% if current_user.is_authenticated %}
+                        <span class="text-center text-gray-600 font-medium py-2">欢迎，{{ current_user.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="px-4 py-2 text-center text-primary border border-primary rounded-md">退出</a>
+                        {% if current_user.is_admin %}
+                            <a href="{{ url_for('admin_dashboard') }}" class="px-4 py-2 text-center bg-primary text-white rounded-md">管理后台</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="px-4 py-2 text-center text-primary border border-primary rounded-md">登录</a>
+                        <a href="{{ url_for('register') }}" class="px-4 py-2 text-center bg-primary text-white rounded-md">注册</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 页面标题 -->
+    <section class="pt-28 pb-16 bg-gradient-to-b from-primary to-dark text-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-4 text-shadow">关于我们</h1>
+                <p class="text-[clamp(1rem,2vw,1.25rem)] text-gray-200">了解航天未来工作室的发展历程、企业文化和核心价值观。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 公司简介 -->
+    <section class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary">航天未来工作室</h2>
+                    <p class="text-gray-600">航天未来工作室成立于2015年，是一家专注于航天技术研发与应用的高科技企业。我们致力于推动航天技术创新，为人类探索宇宙提供前沿解决方案，开启太空探索新纪元。</p>
+                    <p class="text-gray-600">经过多年的发展，航天未来工作室已成为国内航天领域的重要力量，拥有一支由航天专家、工程师和科学家组成的专业团队，在卫星技术、深空探测、航天材料等领域取得了多项重要成果。</p>
+                    <div class="grid grid-cols-2 gap-6 pt-4">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="text-4xl font-bold text-primary mb-2">8+</div>
+                            <div class="text-gray-600">年行业经验</div>
+                        </div>
+                        <div class="flex flex-col items-center text-center">
+                            <div class="text-4xl font-bold text-primary mb-2">50+</div>
+                            <div class="text-gray-600">专业技术人员</div>
+                        </div>
+                        <div class="flex flex-col items-center text-center">
+                            <div class="text-4xl font-bold text-primary mb-2">20+</div>
+                            <div class="text-gray-600">专利技术</div>
+                        </div>
+                        <div class="flex flex-col items-center text-center">
+                            <div class="text-4xl font-bold text-primary mb-2">15+</div>
+                            <div class="text-gray-600">成功项目</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <img src="https://picsum.photos/seed/about1/800/600" alt="航天未来工作室" class="w-full h-auto rounded-xl shadow-xl hover-scale">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 发展历程 -->
+    <section class="py-16 md:py-24 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">发展历程</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">回顾航天未来工作室的成长与发展历程。</p>
+            </div>
+            
+            <div class="relative max-w-4xl mx-auto">
+                <!-- 时间线 -->
+                <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-primary/20"></div>
+                
+                <!-- 历程项1 -->
+                <div class="relative mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 text-right md:text-right mb-6 md:mb-0">
+                            <h3 class="text-xl font-bold text-primary mb-2">2015年</h3>
+                            <h4 class="text-lg font-semibold mb-3">航天未来工作室成立</h4>
+                            <p class="text-gray-600">由一群热爱航天事业的科学家和工程师创立，致力于推动航天技术的创新与应用。</p>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-primary border-4 border-white"></div>
+                        <div class="md:w-1/2 md:pl-12 hidden md:block"></div>
+                    </div>
+                </div>
+                
+                <!-- 历程项2 -->
+                <div class="relative mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-primary border-4 border-white"></div>
+                        <div class="md:w-1/2 md:pl-12 text-left md:text-left">
+                            <h3 class="text-xl font-bold text-primary mb-2">2017年</h3>
+                            <h4 class="text-lg font-semibold mb-3">完成A轮融资</h4>
+                            <p class="text-gray-600">获得5000万元A轮融资，资金主要用于卫星技术研发和团队建设。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 历程项3 -->
+                <div class="relative mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 text-right md:text-right mb-6 md:mb-0">
+                            <h3 class="text-xl font-bold text-primary mb-2">2019年</h3>
+                            <h4 class="text-lg font-semibold mb-3">首颗卫星成功发射</h4>
+                            <p class="text-gray-600">公司自主研发的首颗遥感卫星成功发射，标志着公司在卫星技术领域取得了重要突破。</p>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-primary border-4 border-white"></div>
+                        <div class="md:w-1/2 md:pl-12 hidden md:block"></div>
+                    </div>
+                </div>
+                
+                <!-- 历程项4 -->
+                <div class="relative mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 hidden md:block"></div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-primary border-4 border-white"></div>
+                        <div class="md:w-1/2 md:pl-12 text-left md:text-left">
+                            <h3 class="text-xl font-bold text-primary mb-2">2021年</h3>
+                            <h4 class="text-lg font-semibold mb-3">完成B轮融资</h4>
+                            <p class="text-gray-600">完成2亿元B轮融资，估值突破100亿元，公司进入快速发展阶段。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 历程项5 -->
+                <div class="relative">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 text-right md:text-right mb-6 md:mb-0">
+                            <h3 class="text-xl font-bold text-primary mb-2">2023年</h3>
+                            <h4 class="text-lg font-semibold mb-3">新一代通信卫星发射成功</h4>
+                            <p class="text-gray-600">公司自主研发的新一代高通量通信卫星成功发射，标志着公司在卫星通信领域取得了重大突破。</p>
+                        </div>
+                        <div class="absolute left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-primary border-4 border-white"></div>
+                        <div class="md:w-1/2 md:pl-12 hidden md:block"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心团队 -->
+    <section class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">核心团队</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">航天未来工作室拥有一支由航天领域专家和工程师组成的专业团队。</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- 团队成员1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/team1/400/400" alt="团队成员" class="w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end">
+                            <div class="p-6 text-white">
+                                <div class="flex space-x-3">
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-envelope"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 class="text-xl font-bold text-primary mb-1">张明</h3>
+                        <p class="text-gray-600 mb-3">创始人 & CEO</p>
+                        <p class="text-gray-500 text-sm">前中国航天科技集团高级工程师，拥有20年航天领域经验。</p>
+                    </div>
+                </div>
+                
+                <!-- 团队成员2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/team2/400/400" alt="团队成员" class="w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end">
+                            <div class="p-6 text-white">
+                                <div class="flex space-x-3">
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-envelope"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 class="text-xl font-bold text-primary mb-1">李华</h3>
+                        <p class="text-gray-600 mb-3">首席技术官</p>
+                        <p class="text-gray-500 text-sm">前NASA高级研究员，在卫星技术领域拥有多项专利。</p>
+                    </div>
+                </div>
+                
+                <!-- 团队成员3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/team3/400/400" alt="团队成员" class="w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end">
+                            <div class="p-6 text-white">
+                                <div class="flex space-x-3">
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-envelope"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 class="text-xl font-bold text-primary mb-1">王芳</h3>
+                        <p class="text-gray-600 mb-3">首席科学家</p>
+                        <p class="text-gray-500 text-sm">天体物理学博士，在深空探测领域拥有丰富经验。</p>
+                    </div>
+                </div>
+                
+                <!-- 团队成员4 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg hover-scale">
+                    <div class="relative">
+                        <img src="https://picsum.photos/seed/team4/400/400" alt="团队成员" class="w-full h-64 object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end">
+                            <div class="p-6 text-white">
+                                <div class="flex space-x-3">
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-linkedin"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-twitter"></i>
+                                    </a>
+                                    <a href="#" class="text-white hover:text-highlight transition-colors">
+                                        <i class="fa fa-envelope"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 text-center">
+                        <h3 class="text-xl font-bold text-primary mb-1">赵强</h3>
+                        <p class="text-gray-600 mb-3">研发总监</p>
+                        <p class="text-gray-500 text-sm">航天材料专家，负责公司核心技术研发与创新。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 企业文化 -->
+    <section class="py-16 md:py-24 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">企业文化</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">航天未来工作室的核心价值观和企业文化。</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 企业愿景 -->
+                <div class="bg-white rounded-xl p-8 shadow-lg hover-scale">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 mx-auto">
+                        <i class="fa fa-eye text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-4 text-center">企业愿景</h3>
+                    <p class="text-gray-600 text-center">成为全球领先的航天技术公司，引领人类探索宇宙的新征程，为人类的太空梦想保驾护航。</p>
+                </div>
+                
+                <!-- 企业使命 -->
+                <div class="bg-white rounded-xl p-8 shadow-lg hover-scale">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 mx-auto">
+                        <i class="fa fa-rocket text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-4 text-center">企业使命</h3>
+                    <p class="text-gray-600 text-center">推动航天技术创新，促进太空资源开发与利用，为人类社会的可持续发展贡献力量。</p>
+                </div>
+                
+                <!-- 核心价值观 -->
+                <div class="bg-white rounded-xl p-8 shadow-lg hover-scale">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-6 mx-auto">
+                        <i class="fa fa-heart text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-primary mb-4 text-center">核心价值观</h3>
+                    <p class="text-gray-600 text-center">创新、协作、诚信、卓越、责任。我们以创新为动力，以协作求发展，以诚信立根基，以卓越为目标，以责任赢未来。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 企业荣誉 -->
+    <section class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold text-primary mb-4">企业荣誉</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">航天未来工作室获得的重要荣誉和资质。</p>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div class="bg-gray-50 rounded-xl p-6 flex items-center justify-center shadow-sm hover-scale">
+                    <img src="https://picsum.photos/seed/award1/200/100" alt="企业荣誉" class="h-12 object-contain">
+                </div>
+                <div class="bg-gray-50 rounded-xl p-6 flex items-center justify-center shadow-sm hover-scale">
+                    <img src="https://picsum.photos/seed/award2/200/100" alt="企业荣誉" class="h-12 object-contain">
+                </div>
+                <div class="bg-gray-50 rounded-xl p-6 flex items-center justify-center shadow-sm hover-scale">
+                    <img src="https://picsum.photos/seed/award3/200/100" alt="企业荣誉" class="h-12 object-contain">
+                </div>
+                <div class="bg-gray-50 rounded-xl p-6 flex items-center justify-center shadow-sm hover-scale">
+                    <img src="https://picsum.photos/seed/award4/200/100" alt="企业荣誉" class="h-12 object-contain">
+                </div>
+                <div class="bg-gray-50 rounded-xl p-6 flex items-center justify-center shadow-sm hover-scale">
+                    <img src="https://picsum.photos/seed/award5/200/100" alt="企业荣誉" class="h-12 object-contain">
+                </div>
+                <div class="bg-gray-50 rounded-xl p-6 flex items-center justify-center shadow-sm hover-scale">
+                    <img src="https://picsum.photos/seed/award6/200/100" alt="企业荣誉" class="h-12 object-contain">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section class="py-16 md:py-24 bg-primary text-white">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold mb-6">联系我们</h2>
+                    <p class="text-gray-300 mb-8">如果您对我们的公司或业务有任何疑问，欢迎随时联系我们。</p>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <i class="fa fa-map-marker text-highlight mt-1 mr-4 text-xl"></i>
+                            <div>
+                                <h3 class="text-lg font-medium mb-1">地址</h3>
+                                <p class="text-gray-300">北京市海淀区中关村南大街5号</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa fa-phone text-highlight mt-1 mr-4 text-xl"></i>
+                            <div>
+                                <h3 class="text-lg font-medium mb-1">电话</h3>
+                                <p class="text-gray-300">+86 10 1234 5678</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <i class="fa fa-envelope text-highlight mt-1 mr-4 text-xl"></i>
+                            <div>
+                                <h3 class="text-lg font-medium mb-1">邮箱</h3>
+                                <p class="text-gray-300">about@spacefuture.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-4 mt-8">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-weixin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-weibo"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-highlight hover:text-primary transition-colors">
+                            <i class="fa fa-youtube-play"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-xl">
+                    <h3 class="text-xl font-bold text-primary mb-6">发送消息</h3>
+                    <form>
+                        <div class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+                                    <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">主题</label>
+                                <input type="text" id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary">
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-700 mb-1">消息内容</label>
+                                <textarea id="message" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"></textarea>
+                            </div>
+                            <button type="submit" class="w-full px-6 py-3 bg-primary text-white font-medium rounded-md hover:bg-secondary transition-colors">
+                                发送消息
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fa fa-rocket text-highlight text-2xl"></i>
+                        <span class="text-xl font-bold">航天未来工作室</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">探索宇宙，引领未来，为人类航天事业的发展贡献力量。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-linkedin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-highlight transition-colors">
+                            <i class="fa fa-youtube-play text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-6">快速链接</h3>
+                    <ul class="space-y-3">
+                        <li><a href="index.html" class="text-gray-400 hover:text-highlight transition-colors">首页</a></li>
+                        <li><a href="business.html" class="text-gray-400 hover:text-highlight transition-colors">业务介绍</a></li>
+                        <li><a href="news.html" class="text-gray-400 hover:text-highlight transition-colors">新闻中心</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-highlight transition-colors">关于我们</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-6">关于我们</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">公司简介</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">发展历程</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">核心团队</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">企业文化</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-highlight transition-colors">企业荣誉</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-6">联系方式</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker text-highlight mt-1 mr-3"></i>
+                            <span class="text-gray-400">北京市海淀区中关村南大街5号</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-phone text-highlight mt-1 mr-3"></i>
+                            <span class="text-gray-400">+86 10 1234 5678</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa fa-envelope text-highlight mt-1 mr-3"></i>
+                            <span class="text-gray-400">contact@spacefuture.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 航天未来工作室. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

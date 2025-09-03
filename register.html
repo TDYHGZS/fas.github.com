@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 未来科技工作室</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0B2545', // 深蓝色
+                        secondary: '#134074', // 中蓝色
+                        accent: '#EEF4ED', // 浅灰色
+                        highlight: '#8DA9C4', // 浅蓝色
+                        dark: '#13315C', // 深蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .bg-pattern {
+                background-image: radial-gradient(rgba(11, 37, 69, 0.1) 1px, transparent 1px);
+                background-size: 20px 20px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-sm">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-microchip text-primary text-2xl"></i>
+                <span class="text-xl font-bold text-primary">未来科技工作室</span>
+            </div>
+            
+            <!-- 返回首页按钮 -->
+            <a href="{{ url_for('index') }}" class="px-4 py-2 text-primary border border-primary rounded-md hover:bg-primary/5 transition-colors">
+                <i class="fa fa-home mr-2"></i>返回首页
+            </a>
+        </nav>
+    </header>
+
+    <!-- 注册主体 -->
+    <main class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-pattern">
+        <div class="max-w-md w-full space-y-8">
+            <div class="bg-white p-8 rounded-2xl shadow-xl">
+                <div class="text-center mb-8">
+                    <h2 class="mt-6 text-3xl font-extrabold text-gray-900">创建账号</h2>
+                <p class="mt-2 text-sm text-gray-600">加入未来科技工作室，开启创新科技之旅</p>
+                </div>
+                
+                <form id="registerForm" class="space-y-6" action="{{ url_for('register') }}" method="POST">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} bg-{{ 'red' if category == 'error' else 'green' }}-100 text-{{ 'red' if category == 'error' else 'green' }}-800 p-3 rounded-lg mb-4">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    <!-- 用户名 -->
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-user text-gray-400"></i>
+                            </div>
+                            <input id="username" name="username" type="text" required class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary transition-all duration-200" placeholder="请设置用户名">
+                        </div>
+                        <p id="usernameError" class="mt-1 text-sm text-red-500 hidden">用户名长度应为3-20个字符</p>
+                    </div>
+                    
+                    <!-- 邮箱 -->
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-envelope text-gray-400"></i>
+                            </div>
+                            <input id="email" name="email" type="email" required class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary transition-all duration-200" placeholder="请输入邮箱地址">
+                        </div>
+                        <p id="emailError" class="mt-1 text-sm text-red-500 hidden">请输入有效的邮箱地址</p>
+                    </div>
+
+                    <!-- 用户类型 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">用户类型</label>
+                        <div class="flex space-x-4">
+                            <div class="flex items-center">
+                                <input id="ordinary" name="user_type" type="radio" value="ordinary" checked class="h-4 w-4 text-primary focus:ring-primary border-gray-300">
+                                <label for="ordinary" class="ml-2 block text-sm text-gray-700">普通人</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="employee" name="user_type" type="radio" value="employee" class="h-4 w-4 text-primary focus:ring-primary border-gray-300">
+                                <label for="employee" class="ml-2 block text-sm text-gray-700">内部员工</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 密码 -->
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-lock text-gray-400"></i>
+                            </div>
+                            <input id="password" name="password" type="password" required class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary transition-all duration-200" placeholder="请设置密码">
+                            <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                                <i class="fa fa-eye text-gray-400"></i>
+                            </button>
+                        </div>
+                        <div id="passwordStrength" class="mt-1 text-sm hidden">
+                            <span id="strengthText" class="font-medium">密码强度:</span>
+                            <span id="strengthIndicator" class="ml-2">弱</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 确认密码 -->
+                    <div>
+                        <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">确认密码</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-lock text-gray-400"></i>
+                            </div>
+                            <input id="confirmPassword" name="confirmPassword" type="password" required class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary transition-all duration-200" placeholder="请再次输入密码">
+                        </div>
+                        <p id="confirmPasswordError" class="mt-1 text-sm text-red-500 hidden">两次输入的密码不一致</p>
+                    </div>
+                    
+                    <!-- 验证码 -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="captcha" class="block text-sm font-medium text-gray-700 mb-1">验证码</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa fa-shield text-gray-400"></i>
+                                </div>
+                                <input id="captcha" name="captcha" type="text" required class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary transition-all duration-200" placeholder="请输入验证码">
+                            </div>
+                        </div>
+                        <div class="flex items-end">
+                            <img id="captchaImage" src="https://picsum.photos/seed/captcha/160/48" alt="验证码" class="h-12 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+                    
+                    <!-- 同意条款 -->
+                    <div>
+                        <div class="flex items-start">
+                            <div class="flex items-center h-5">
+                                <input id="terms" name="terms" type="checkbox" required class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                            </div>
+                            <div class="ml-3 text-sm">
+                                <label for="terms" class="text-gray-600">我已阅读并同意</label>
+                                <a href="#" class="font-medium text-primary hover:text-secondary transition-colors">用户协议</a>
+                                <span class="text-gray-600">和</span>
+                                <a href="#" class="font-medium text-primary hover:text-secondary transition-colors">隐私政策</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 注册按钮 -->
+                    <div>
+                        <button type="submit" id="registerButton" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200">
+                            <i class="fa fa-user-plus mr-2"></i>立即注册
+                        </button>
+                    </div>
+                    
+                    <!-- 登录链接 -->
+                    <div class="text-center">
+                        <p class="text-sm text-gray-600">
+                            已有账号? <a href="{{ url_for('login') }}" class="font-medium text-primary hover:text-secondary transition-colors">立即登录</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-6">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>&copy; 2023 未来科技工作室. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+    <script>
+        // 密码显示切换
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.classList.remove('fa-eye');
+                passwordIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.classList.remove('fa-eye-slash');
+                passwordIcon.classList.add('fa-eye');
+            }
+        });
+        
+        // 刷新验证码
+        document.getElementById('captchaImage').addEventListener('click', function() {
+            // 添加随机参数以确保刷新
+            this.src = 'https://picsum.photos/seed/captcha' + Math.random() + '/160/48';
+        });
+        
+        // 用户名验证
+        document.getElementById('username').addEventListener('input', function() {
+            const username = this.value;
+            const usernameError = document.getElementById('usernameError');
+            
+            if (username.length > 0 && (username.length < 3 || username.length > 20)) {
+                usernameError.classList.remove('hidden');
+            } else {
+                usernameError.classList.add('hidden');
+            }
+        });
+        
+        // 邮箱验证
+        document.getElementById('email').addEventListener('input', function() {
+            const email = this.value;
+            const emailError = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email.length > 0 && !emailRegex.test(email)) {
+                emailError.classList.remove('hidden');
+            } else {
+                emailError.classList.add('hidden');
+            }
+        });
+        
+        // 密码强度检查
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const passwordStrength = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('strengthText');
+            const strengthIndicator = document.getElementById('strengthIndicator');
+            
+            if (password.length > 0) {
+                passwordStrength.classList.remove('hidden');
+                
+                // 简单的密码强度检测
+                let strength = '弱';
+                let strengthClass = 'text-red-500';
+                
+                if (password.length >= 8) {
+                    strength = '中';
+                    strengthClass = 'text-yellow-500';
+                }
+                
+                if (password.length >= 10 && /[A-Z]/.test(password) && /[0-9]/.test(password)) {
+                    strength = '强';
+                    strengthClass = 'text-green-500';
+                }
+                
+                strengthIndicator.textContent = strength;
+                strengthIndicator.className = `ml-2 font-medium ${strengthClass}`;
+            } else {
+                passwordStrength.classList.add('hidden');
+            }
+            
+            // 检查两次密码是否一致
+            checkPasswordsMatch();
+        });
+        
+        // 确认密码验证
+        document.getElementById('confirmPassword').addEventListener('input', checkPasswordsMatch);
+        
+        function checkPasswordsMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            
+            if (confirmPassword.length > 0 && password !== confirmPassword) {
+                confirmPasswordError.classList.remove('hidden');
+            } else {
+                confirmPasswordError.classList.add('hidden');
+            }
+        }
+        
+        // 注册表单提交
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const captcha = document.getElementById('captcha').value;
+            const terms = document.getElementById('terms').checked;
+            
+            // 简单的表单验证
+            if (!username || username.length < 3 || username.length > 20) {
+                alert('用户名长度应为3-20个字符');
+                return;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email || !emailRegex.test(email)) {
+                alert('请输入有效的邮箱地址');
+                return;
+            }
+            
+            if (!password || password.length < 8) {
+                alert('密码长度至少为8个字符');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+            
+            if (!captcha) {
+                alert('请输入验证码');
+                return;
+            }
+            
+            if (!terms) {
+                alert('请阅读并同意用户协议和隐私政策');
+                return;
+            }
+            
+            // 模拟注册请求
+            const registerButton = document.getElementById('registerButton');
+            const originalText = registerButton.innerHTML;
+            
+            // 显示加载状态
+            registerButton.disabled = true;
+            registerButton.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>注册中...';
+            
+            // 模拟网络请求延迟
+            setTimeout(function() {
+                // 这里应该是实际的注册请求
+                // 模拟注册成功
+                alert('注册成功！');
+                
+                // 注册成功后重定向到登录页面
+                window.location.href = '{{ url_for('login') }}';
+                
+                // 如果注册失败，可以恢复按钮状态并显示错误信息
+                // registerButton.disabled = false;
+                // registerButton.innerHTML = originalText;
+                // alert('注册失败，请稍后重试');
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
